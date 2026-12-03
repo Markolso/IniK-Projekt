@@ -51,10 +51,11 @@ Adafruit_BMP280 bmp;
 WebServer server(80);        // 80 ist der uebliche Port fuer Webseiten
 
 float temperatur = 0;        // Grad Celsius
-//float feuchte    = 0;        // Prozent relative Luftfeuchte - noch nicht gemessen
+float feuchte    = 0;        // Prozent relative Luftfeuchte - noch nicht gemessen
 float druck      = 0;        // Hektopascal                  - noch nicht gemessen
-sensors_event_t feuchte;
-sensors_event_t temperature;
+sensors_event_t f;
+sensors_event_t t;
+bool wahrnungFeucht;
 
 
 unsigned long letzteMessung = 0;
@@ -62,7 +63,10 @@ const unsigned long MESS_ABSTAND = 2000;   // alle 2 Sekunden messen
 
 // ---------- Eingabe ----------
 void messen() {
-  //temperatur = bmp.readTemperature();
+  temperatur = bmp.readTemperature();
+  aht.getEvent(&f, &t);
+  feuchte = f.relative_humidity;
+  druck = bmp.readPressure() / 100;
 
   // AUFGABE (Stelle 1 von 3): Luftfeuchte und Luftdruck messen
   // Die Luftfeuchte kommt vom AHT20 und wird anders abgeholt als die
@@ -79,14 +83,14 @@ void zeigeAufDisplay() {
   display.clearBuffer();
   display.setFont(u8g2_font_6x10_tf);
   display.setCursor(0, 10);
-  display.print(bmp.readTemperature());
+  display.print( temperatur );
   display.print(" C");
   display.setCursor(0, 21);
-  display.print(bmp.readPressure() / 100 );
+  display.print( druck );
   display.print(" hPa");  
-  aht.getEvent(&feuchte, &temperature);
+  aht.getEvent(&f, &t);
   display.setCursor(0, 32);
-  display.print(feuchte.relative_humidity);
+  display.print( feuchte );
   display.print("%");
 
   // AUFGABE (Stelle 2 von 3): Luftfeuchte in Zeile 2 (y = 21) und Luftdruck in Zeile 3
@@ -111,10 +115,9 @@ void sendeSeite() {
   seite += "<meta http-equiv='refresh' content='10'>";   // alle 10 s neu laden
   seite += "<title>IniK-Box</title></head><body>";
   seite += "<h1>Meine IniK-Box</h1>";
-  seite += "<p>Temperatur: " + String(bmp.readTemperature(), 1) + " &deg;C</p>";
-  seite += "<p>Druck: " + String(bmp.readPressure() / 100, 1) + " hPa</p>";
-  aht.getEvent(&feuchte, &temperature);
-  seite += "<p>Temperatur: " + String(feuchte.relative_humidity, 1) + " %</p>";
+  seite += "<p>Temperatur: " + String( temperatur, 1) + " &deg;C</p>";
+  seite += "<p>Druck: " + String( druck, 1) + " hPa</p>";
+  seite += "<p>Temperatur: " + String( feuchte, 1) + " %</p>";
   
   // AUFGABE (Stelle 3 von 3): je eine Zeile fuer Luftfeuchte und Luftdruck ergaenzen
   seite += "</body></html>";
