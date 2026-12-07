@@ -9,8 +9,8 @@
 U8G2_SSD1306_64X48_ER_F_HW_I2C display(U8G2_R0, U8X8_PIN_NONE);
 WebServer server(80);
 
-const int TASTER_SCHWARZ = 4;
-const int TASTER_ROT     = 5;
+const int TASTER_SCHWARZ = 5;
+const int TASTER_ROT     = 4;
 
 Adafruit_AHTX0 aht;
 Adafruit_BMP280 bmp;
@@ -92,7 +92,7 @@ void loop() {
     delay(200);
   }
   if (menuIndex != letzterIndex) {
-    zeigeWert(menuIndex);
+    zeigeWerte(menuIndex);
     zeigeAufDisplay(menuIndex);
     letzterIndex = menuIndex;
   }
@@ -101,20 +101,26 @@ void loop() {
 void messen() {
   aht.getEvent(&f, &t);
   temperatur = bmp.readTemperature();
-  feuchte = f.realtive_humidity;
-  druch = (bmp.readPressure() / 100);
+  feuchte = f.relative_humidity;
+  druck = (bmp.readPressure() / 100);
 }
 
 void zeigeWerte(int i){
   switch (i) {
     case 0:
-      Serial.println("Seite Temperatur");
+      Serial.print("Seite Temperatur: ");
+      Serial.print(temperatur);
+      Serial.println(" C");
       break;
     case 1:
-      Serial.println("Seite Druck");
+      Serial.print("Seite Druck: ");
+      Serial.print(druck);
+      Serial.println(" hPa");
       break;
     case 2:
-      Serial.println("Seite Feuchtigkeit");
+      Serial.print("Seite Feuchtigkeit: ");
+      Serial.print(feuchte);
+      Serial.println("%");
       break;
   }
 }
@@ -126,7 +132,7 @@ void zeigeAufDisplay(int i){
       display.setFont(u8g2_font_6x10_tf);
       display.setCursor(0, 10);
       display.print( temperatur );
-      display.print(" C");
+      display.print(" &deg;C");
       break;
     case 1:
       display.clearBuffer();
@@ -139,7 +145,7 @@ void zeigeAufDisplay(int i){
       display.clearBuffer();
       display.setFont(u8g2_font_6x10_tf);
       display.setCursor(0, 10);
-      display.print( fecuhte );
+      display.print( feuchte );
       display.print("%");
       break;
   }
