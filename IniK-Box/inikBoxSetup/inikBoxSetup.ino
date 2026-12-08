@@ -70,6 +70,8 @@ void setup() {
 
   // ---------- Webserver starten ----------
   server.on("/", sendeSeite);   // Adresse "/" -> Funktion sendeSeite
+  server.on("/weiter", seiteWeiter);   // Adresse "/weiter" -> naechste Seite
+  server.on("/start", seiteStart);     // Adresse "/start"  -> zurueck zu Seite 0
   server.begin();
 
   messen();
@@ -145,7 +147,7 @@ void zeigeAufDisplay(int i){
       display.setFont(u8g2_font_6x10_tf);
       display.setCursor(0, 10);
       display.print( temperatur );
-      display.print(" &deg;C");
+      display.print(" C");
       break;
     case 1:
       display.clearBuffer();
@@ -176,12 +178,13 @@ void sendeSeite() {
   String seite = "<!DOCTYPE html><html><head>";
   seite += "<meta charset='utf-8'>";
   seite += "<meta name='viewport' content='width=device-width'>";
-  seite += "<meta http-equiv='refresh' content='10'>";   // alle 10 s neu laden
+  seite += "<meta http-equiv='refresh' content='10'>";                            // alle 10 s neu laden
   seite += "<title>IniK-Box</title></head><body>";
   seite += "<h1>Meine IniK-Box</h1>";
   seite += "<p>Temperatur: " + String( temperatur, 1) + " &deg;C</p>";
   seite += "<p>Druck: " + String( druck, 1) + " hPa</p>";
   seite += "<p>Feuchtigkeit: " + String( feuchte, 1) + " %</p>";
+  seite += "<p><a href='/weiter'>Weiter</a> | <a href='/start'>Start</a></p>";    //buttons
   seite += "</body></html>";
   server.send(200, "text/html", seite);
 }
