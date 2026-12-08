@@ -82,6 +82,7 @@ void loop() {
   if (millis() - letzteMessung >= MESS_ABSTAND) {
     letzteMessung = millis();
     messen();
+    zeigeAufDisplay(menuIndex);
   }
   if (digitalRead(TASTER_SCHWARZ) == LOW) {
     menuIndex = (menuIndex + 1) % 3;
@@ -123,6 +124,18 @@ void zeigeWerte(int i){
       Serial.println("%");
       break;
   }
+}
+
+void seiteWeiter() {
+  menuIndex = (menuIndex + 1) % 3;           // genau wie der schwarze Taster
+  server.sendHeader("Location", "/");        // Browser zurueck auf die Startseite schicken
+  server.send(303);
+}
+
+void seiteStart() {
+  menuIndex = 0;                             // genau wie der rote Taster
+  server.sendHeader("Location", "/");
+  server.send(303);
 }
 
 void zeigeAufDisplay(int i){
@@ -168,7 +181,7 @@ void sendeSeite() {
   seite += "<h1>Meine IniK-Box</h1>";
   seite += "<p>Temperatur: " + String( temperatur, 1) + " &deg;C</p>";
   seite += "<p>Druck: " + String( druck, 1) + " hPa</p>";
-  seite += "<p>Temperatur: " + String( feuchte, 1) + " %</p>";
+  seite += "<p>Feuchtigkeit: " + String( feuchte, 1) + " %</p>";
   seite += "</body></html>";
   server.send(200, "text/html", seite);
 }
