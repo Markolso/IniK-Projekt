@@ -149,6 +149,14 @@ void zeigeAufDisplay(int i) {
       display.print("%");
       break;
   }
+  
+  display.setFont(u8g2_font_4x6_tf);   // kleine Schrift, damit die Adresse passt
+  display.setCursor(0, 46);
+  if (WiFi.status() == WL_CONNECTED) {
+    display.print(WiFi.localIP());
+  } else {
+    display.print("kein WLAN");
+  }
 
   display.sendBuffer();
 }
