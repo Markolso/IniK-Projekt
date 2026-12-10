@@ -71,7 +71,7 @@ void setup() {
 
   messen();
   zeigeAufDisplay(menuIndex);
-  serialPrint(menuIndex);
+  //serialPrint(menuIndex);
 }
 
 void loop() {
@@ -81,7 +81,7 @@ void loop() {
     letzteMessung = millis();
     messen();
     zeigeAufDisplay(menuIndex);
-    serialPrint(menuIndex);
+    //serialPrint(menuIndex);
   }
   if (digitalRead(TASTER_SCHWARZ) == LOW) {
     menuIndex = (menuIndex + 1) % 3;
@@ -93,7 +93,7 @@ void loop() {
   }
   if (menuIndex != letzterIndex) {
     zeigeAufDisplay(menuIndex);
-    serialPrint(menuIndex);
+    //serialPrint(menuIndex);
     letzterIndex = menuIndex;
   }
 }
@@ -104,7 +104,7 @@ void messen(){
   druck = (bmp.readPressure() / 100);
   feuchte = f.relative_humidity;
 }
-
+/* Menu funktioniert nur bei aktiver Arduino IDE
 void serialPrint(int i){
   switch (i){
     case 0:
@@ -124,6 +124,7 @@ void serialPrint(int i){
       break;
   }
 }
+*/
 
 void zeigeAufDisplay(int i) {
   switch (i) {
