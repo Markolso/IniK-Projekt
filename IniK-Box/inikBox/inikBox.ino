@@ -26,6 +26,9 @@ const unsigned long MESS_ABSTAND = 2000;
 
 int menuIndex   = 0;                      //Seiten wechsel
 int letzterIndex = -1;
+int seitenZahl = 4;                       //Anzahl der Seiten
+
+String nachricht = "";                    //Nachricht speichern
 
 void setup() {
   pinMode(TASTER_SCHWARZ, INPUT_PULLUP);
@@ -38,6 +41,7 @@ void setup() {
   bmp.begin(0x77);
 
   display.begin();
+  display.enableUTF8Print();
   display.clearBuffer();
   display.setFont(u8g2_font_6x10_tf);
   display.setCursor(0, 20);
@@ -85,7 +89,7 @@ void loop() {
     //serialPrint(menuIndex);
   }
   if (digitalRead(TASTER_SCHWARZ) == LOW) {
-    menuIndex = (menuIndex + 1) % 4;
+    menuIndex = (menuIndex + 1) % seitenZahl;
     delay(200);
   }
   if (digitalRead(TASTER_ROT) == LOW) {
@@ -153,7 +157,8 @@ void zeigeAufDisplay(int i) {
     case 3:
       display.clearBuffer();
       display.setFont(u8g2_font_6x10_tf);
-      disp
+      display.setCursor(0, 10);
+      display.print(nachricht);
       break;
   }
   
@@ -185,7 +190,7 @@ void sendeSeite() {
 }
 
 void seiteWeiter() {
-  menuIndex = (menuIndex + 1) % 4;           // genau wie der schwarze Taster
+  menuIndex = (menuIndex + 1) % seitenZahl;           // genau wie der schwarze Taster
   server.sendHeader("Location", "/");        // Browser zurueck auf die Startseite schicken
   server.send(303);
 }
@@ -197,5 +202,11 @@ void seiteStart() {
 }
 
 void nimmNachricht() {
-
+  if (nachricht != ""){
+    nachchricht = server.arg("text");
+    menuIndex = 3;
+    Searial.println(nachricht);
+    server.sendHeader("Location", "/");
+    server.send(303);
+  }
 }
