@@ -218,7 +218,8 @@ void sendeSeite() {
   seite += "<p>Druck: " + String( druck, 1) + " hPa</p>";
   seite += "<p>Feuchtigkeit: " + String( feuchte, 1) + " %</p>";
   seite += "<p><a href='/weiter'>Weiter</a> | <a href='/start'>Start</a></p>";    //buttons
-  seite += "<form action='/nachricht' method='post'><input name='text'maxlength='40'><button>Senden</button></form>"; //40 Zeichen nachticht
+  seite += "<form action='/nachricht' method='post'><input name='text'maxlength='40'><button>Senden</button></form>"; //40 Zeichen Nachricht
+  seite += "<p>Nachricht: " + nachricht + "</p>";
   seite += "</body></html>";
   server.send(200, "text/html", seite);
 }
