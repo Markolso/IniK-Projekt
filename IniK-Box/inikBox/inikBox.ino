@@ -67,6 +67,7 @@ void setup() {
   server.on("/", sendeSeite);          // Adresse "/" -> Funktion sendeSeite
   server.on("/weiter", seiteWeiter);   // Adresse "/weiter" -> naechste Seite
   server.on("/start", seiteStart);     // Adresse "/start"  -> zurueck zu Seite 0
+  server.on("/nachricht", HTTP_POST, nimmNachricht);       // Adresse "/nachricht"   -> Nachicht senden
   server.begin();
 
   messen();
@@ -84,7 +85,7 @@ void loop() {
     //serialPrint(menuIndex);
   }
   if (digitalRead(TASTER_SCHWARZ) == LOW) {
-    menuIndex = (menuIndex + 1) % 3;
+    menuIndex = (menuIndex + 1) % 4;
     delay(200);
   }
   if (digitalRead(TASTER_ROT) == LOW) {
@@ -149,6 +150,11 @@ void zeigeAufDisplay(int i) {
       display.print( feuchte );
       display.print("%");
       break;
+    case 3:
+      display.clearBuffer();
+      display.setFont(u8g2_font_6x10_tf);
+      disp
+      break;
   }
   
   display.setFont(u8g2_font_4x6_tf);   // kleine Schrift, damit die Adresse passt
@@ -173,12 +179,13 @@ void sendeSeite() {
   seite += "<p>Druck: " + String( druck, 1) + " hPa</p>";
   seite += "<p>Feuchtigkeit: " + String( feuchte, 1) + " %</p>";
   seite += "<p><a href='/weiter'>Weiter</a> | <a href='/start'>Start</a></p>";    //buttons
+  seite += "<form action='/nachricht' method='post'><input name='text'maxlength='40'><button>Senden</button></form>"; //40 Zeichen nachticht
   seite += "</body></html>";
   server.send(200, "text/html", seite);
 }
 
 void seiteWeiter() {
-  menuIndex = (menuIndex + 1) % 3;           // genau wie der schwarze Taster
+  menuIndex = (menuIndex + 1) % 4;           // genau wie der schwarze Taster
   server.sendHeader("Location", "/");        // Browser zurueck auf die Startseite schicken
   server.send(303);
 }
@@ -187,4 +194,8 @@ void seiteStart() {
   menuIndex = 0;                             // genau wie der rote Taster
   server.sendHeader("Location", "/");
   server.send(303);
+}
+
+void nimmNachricht() {
+
 }
