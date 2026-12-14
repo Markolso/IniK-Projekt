@@ -28,7 +28,7 @@ int menuIndex   = 0;                      //Seiten wechsel
 int letzterIndex = -1;
 int seitenZahl = 4;                       //Anzahl der Seiten
 
-String nachricht = "";                    //Nachricht speichern
+String nachricht = "IniK-Box";                    //Nachricht speichern
 
 void setup() {
   pinMode(TASTER_SCHWARZ, INPUT_PULLUP);
@@ -109,20 +109,36 @@ void messen(){
   druck = (bmp.readPressure() / 100);
   feuchte = f.relative_humidity;
 }
+
 /* Menu funktioniert nur bei aktiver Arduino IDE
 void serialPrint(int i){
   switch (i){
     case 0:
+      if (nachricht.length() > 10) {
+        const int length = 10; 
+        for (int i = 0; i + length <= nachricht.length(); i += length) {
+          Serial.println(nachricht.substring(i, i + length));
+        	}
+    // Rest ausgeben, falls nicht glatt teilbar
+        int rest = nachricht.length() % length;
+        if (rest != 0) {
+          Serial.println(nachricht.substring(nachricht.length() - rest));
+      }
+      } else {
+        Serial.println(nachricht);
+      }
+      break;
+    case 1:
       Serial.print("Temperatur: ");
       Serial.print(temperatur);
       Serial.println(" C; ");
       break;
-    case 1:
+    case 2:
       Serial.print("Luftdruck: ");
       Serial.print(druck);
       Serial.println(" hPa; ");
       break;
-    case 2:
+    case 3:
       Serial.print("realtive Luftfeuchtigkeit: ");
       Serial.print( feuchte );
       Serial.println("%");
@@ -136,30 +152,48 @@ void zeigeAufDisplay(int i) {
     case 0:
       display.clearBuffer();
       display.setFont(u8g2_font_6x10_tf);
+    //10 Zeiche/line maximum auf dem Display
+      if (nachricht.length() > 10) {
+        const int length = 10;        
+        int cursorY = 10;                                    // erste Zeile 
+        for (int i = 0; i + length <= nachricht.length(); i += length) {
+          display.setCursor(0, cursorY);
+          display.print(nachricht.substring(i, i + length));
+          cursorY += 10;                                     // nächste Zeile
+        	}
+    // Rest ausgeben, falls nicht glatt teilbar
+        int rest = nachricht.length() % length;
+        if (rest != 0) {
+          display.setCursor(0, cursorY);
+          display.print(nachricht.substring(nachricht.length() - rest));
+      }
+      } else {
+        display.setCursor(0, 10);
+        display.print(nachricht);
+      }
+      break;
+    case 1:
+      display.clearBuffer();
+      display.setFont(u8g2_font_6x10_tf);
       display.setCursor(0, 10);
       display.print( temperatur );
       display.print(" C");
       break;
-    case 1:
+    case 2:
       display.clearBuffer();
       display.setFont(u8g2_font_6x10_tf);
       display.setCursor(0, 10);
       display.print( druck );
       display.print(" hPa");
       break;
-    case 2:
+    case 3:
       display.clearBuffer();
       display.setFont(u8g2_font_6x10_tf);
       display.setCursor(0, 10);
       display.print( feuchte );
       display.print("%");
       break;
-    case 3:
-      display.clearBuffer();
-      display.setFont(u8g2_font_6x10_tf);
-      display.setCursor(0, 10);
-      display.print(nachricht);
-      break;
+
   }
   
   display.setFont(u8g2_font_4x6_tf);   // kleine Schrift, damit die Adresse passt
@@ -177,7 +211,7 @@ void sendeSeite() {
   String seite = "<!DOCTYPE html><html><head>";
   seite += "<meta charset='utf-8'>";
   seite += "<meta name='viewport' content='width=device-width'>";
-  seite += "<meta http-equiv='refresh' content='10'>";                            // alle 10 s neu laden
+  //seite += "<meta http-equiv='refresh' content='10'>";                            // alle 10 s neu laden
   seite += "<title>IniK-Box</title></head><body>";
   seite += "<h1>Meine IniK-Box</h1>";
   seite += "<p>Temperatur: " + String( temperatur, 1) + " &deg;C</p>";
@@ -202,11 +236,17 @@ void seiteStart() {
 }
 
 void nimmNachricht() {
-  if (nachricht != ""){
-    nachchricht = server.arg("text");
-    menuIndex = 3;
-    Searial.println(nachricht);
+  if (server.arg("text") != ""){
+    nachricht = server.arg("text");
+    menuIndex = 0;
+    //serialPrint(menuIndex);
+    server.sendHeader("Location", "/");
+    server.send(303);
+  } else {
+    nachricht = "IniK-Box";
+    menuIndex = 0;
+    //Serial.println(menuIndex);
     server.sendHeader("Location", "/");
     server.send(303);
   }
-}
+} 
