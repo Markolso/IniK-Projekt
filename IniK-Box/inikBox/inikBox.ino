@@ -72,6 +72,7 @@ void setup() {
   server.on("/weiter", seiteWeiter);   // Adresse "/weiter" -> naechste Seite
   server.on("/start", seiteStart);     // Adresse "/start"  -> zurueck zu Seite 0
   server.on("/nachricht", HTTP_POST, nimmNachricht);       // Adresse "/nachricht"   -> Nachicht senden
+  server.on("/ueber", sendeUeber);     // Adresse "/ueber" -> Steckbrief
   server.begin();
 
   messen();
@@ -214,10 +215,11 @@ void sendeSeite() {
   //seite += "<meta http-equiv='refresh' content='10'>";                            // alle 10 s neu laden
   seite += "<title>IniK-Box</title></head><body>";
   seite += "<h1>Meine IniK-Box</h1>";
+  seite += "<p><a href='/ueber'>Steckbrief</a>";    //Steckbrief button
   seite += "<p>Temperatur: " + String( temperatur, 1) + " &deg;C</p>";
   seite += "<p>Druck: " + String( druck, 1) + " hPa</p>";
   seite += "<p>Feuchtigkeit: " + String( feuchte, 1) + " %</p>";
-  seite += "<p><a href='/weiter'>Weiter</a> | <a href='/start'>Start</a></p>";    //buttons
+  seite += "<p><a href='/weiter'>Weiter</a> | <a href='/start'>Start</a></p>";    //weiter/Start button
   seite += "<form action='/nachricht' method='post'><input name='text'maxlength='40'><button>Senden</button></form>"; //40 Zeichen Nachricht
   seite += "<p>Nachricht: " + nachricht + "</p>";
   seite += "</body></html>";
@@ -251,3 +253,20 @@ void nimmNachricht() {
     server.send(303);
   }
 } 
+
+void sendeUeber() {
+  String seite = "<!DOCTYPE html><html><head>";
+  seite += "<meta charset='utf-8'>";
+  seite += "<meta name='viewport' content='width=device-width'>";
+  seite += R"(<h1>Über diese Box</h1><h2>Steckbrief</h2><p>Meine IniK-Box soll helfen regelmäßig und vernünftig zu Lüften. <br>Da das aber eine Funktion ist, die fast alle modereneren Wetterstationen auf dem Markt auch schon können hilft diese Box noch dabei das Nerd Herz höher schlagen zu lassen. <br>Es ist möglich das die IniK-Box für mich würfeln kann.</p>)";
+  seite += R"(<h2>Ziele</h2>
+<ul>
+  <li>Messwerte auf dem Display zeigen</li>
+  <li>Wahrnhinweis geben, wenn Grenzwerte überschritten werden</li>
+  <li>die IniK-Box für mich würfel lassen</li>
+  <li>...<br>Die Liste ist vermutlich noch nicht vollständig und kann erweitert werden</li>
+</ul>)";
+  seite += "<p><a href='/'>Startseite</a>";    //Startseite button
+  seite += "</body></html>";
+  server.send(200, "text/html", seite);
+}
