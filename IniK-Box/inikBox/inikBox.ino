@@ -49,6 +49,11 @@ void setup() {
   display.print("Verbinde");
   display.sendBuffer();
 
+  //WIFI der Box selber
+  WiFi.mode(WIFI_AP);
+  WiFi.softAP(BOX_WIFI, BOX_WIFI_PASSWORT);
+
+  /*WIFI über normales WLAN
   WiFi.mode(WIFI_STA);
   WiFi.begin(WLAN_NAME, WLAN_PASSWORT);
 
@@ -67,6 +72,7 @@ void setup() {
   } else {
     Serial.println("Keine Verbindung - WLAN-Name und Passwort in zugangsdaten.h pruefen");
   }
+  */
 
   // ---------- Webserver starten ----------
   server.on("/", sendeSeite);          // Adresse "/" -> Funktion sendeSeite
