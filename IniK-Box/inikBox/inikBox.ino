@@ -256,16 +256,88 @@ void nimmNachricht() {
 
 void sendeUeber() {
   String seite = "<!DOCTYPE html><html><head>";
+
   seite += "<meta charset='utf-8'>";
   seite += "<meta name='viewport' content='width=device-width'>";
-  seite += R"(<h1>Über diese Box</h1><h2>Steckbrief</h2><p>Meine IniK-Box soll helfen regelmäßig und vernünftig zu Lüften. <br>Da das aber eine Funktion ist, die fast alle modereneren Wetterstationen auf dem Markt auch schon können hilft diese Box noch dabei das Nerd Herz höher schlagen zu lassen. <br>Es ist möglich das die IniK-Box für mich würfeln kann.</p>)";
-  seite += R"(<h2>Ziele</h2>
-<ul>
-  <li>Messwerte auf dem Display zeigen</li>
-  <li>Wahrnhinweis geben, wenn Grenzwerte überschritten werden</li>
-  <li>die IniK-Box für mich würfel lassen</li>
-  <li>...<br>Die Liste ist vermutlich noch nicht vollständig und kann erweitert werden</li>
-</ul>)";
+
+  //CSS Style
+  seite += R"(
+  <style>
+     body {
+      background-color: #ffffff;
+      color: #ecf0f1;
+      font-family: Arial, sans-serif;
+    }
+
+    h1 {
+      color: #2ecc71;
+      text-align: center;
+    }
+
+    h2 {
+      color: #1abc9c;
+      border-bottom: 2px solid #1abc9c;
+      padding-bottom: 5px;
+    }
+
+    p, li {
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: #ffae00;
+      background: linear-gradient(180deg, #ffae00 0%, #fede9a 100%);
+      padding: 20px;
+      border: 5px solid #9900ff;
+      border-radius: 25px;
+    }
+
+    img {
+      width: 100%;
+      max-width: 400px;
+      display: block;
+      margin: 20px auto;
+      border-radius: 10px;
+      border: 2px solid #2ecc71;
+    }
+
+    a {
+      display: inline-block;
+      background-color: #ffffff;
+      text-decoration: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      margin-top: 15px;
+    }
+
+    a:hover {
+      background-color: #2ecc71;
+    }
+  </style>
+  )";
+
+  seite += "<h1>Über diese Box</h1>";
+  seite += "<img src='/Box_small.jpg' alt='Foto meiner IniK-Box'>"
+  seite += "<h2>Steckbrief</h2>";             // Steckbrief der Box
+  seite += R"(
+  <p>
+    Meine IniK-Box soll helfen regelmäßig und vernünftig zu Lüften. <br>
+    Da das aber eine Funktion ist, die fast alle modereneren Wetterstationen auf dem Markt auch schon können hilft diese Box noch dabei das Nerd Herz höher schlagen zu lassen. <br>
+    Es ist möglich das die IniK-Box für mich würfeln kann.
+  </p>
+  )";
+  seite += "<h2>Ziele</h2>";                  //Auflistung der Ziele
+  seite += R"(
+  <ul>
+    <li>Messwerte auf dem Display zeigen</li>
+    <li>Wahrnhinweis geben, wenn Grenzwerte überschritten werden</li>
+    <li>die IniK-Box für mich würfel lassen</li>
+    <li>...<br>Die Liste ist vermutlich noch nicht vollständig und kann erweitert werden</li>
+  </ul>
+  )";
   seite += "<p><a href='/'>Startseite</a>";    //Startseite button
   seite += "</body></html>";
   server.send(200, "text/html", seite);
